@@ -246,8 +246,7 @@ gate to *play*, not to *operate*. Revoking keeps the record and closes the door.
 
 The people live in `.relay-people.json` (mode 600, git-ignored), because the tokens are
 the keys. The family login (`RELAY_USER`/`RELAY_PASSWORD`) still opens the site and
-`/people`, which is how the first admin is made; it is on the list in
-`docs/secrets-to-reset.md` to retire.
+`/people`, which is how the first admin is made; it is to be retired.
 
 ## Network settings, and what helped
 
