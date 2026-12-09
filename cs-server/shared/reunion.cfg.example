@@ -1,7 +1,8 @@
+; Copy to reunion.cfg and set your own SteamIdHashSalt; reunion.cfg is not committed.
 ; ======= Reunion minimal LAN-friendly config =======
 
 ; Keep your existing salt — it hardens ID hashing for modes that use it.
-SteamIdHashSalt = MySecretSaltForXashClients123456789012345678901234567890
+SteamIdHashSalt = CHANGE-ME-to-a-long-random-string
 
 ; AuthVersion: 3 is fine (newer hashing rules).
 AuthVersion = 3

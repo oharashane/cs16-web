@@ -420,7 +420,7 @@ CS_SERVER_HOST=host.docker.internal       # For Option B (CS on same VPS)
 # CS_SERVER_HOST=10.0.0.100              # For Option A (CS via VPN)
 
 # Security settings
-RELAY_ALLOWED_BACKENDS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+RELAY_ALLOWED_BACKENDS=10.0.0.0/8,172.16.0.0/12,192.168.x.y/16
 
 # Optional: Specific server list if auto-discovery fails
 # SERVER_LIST=10.0.0.100:27015,10.0.0.100:27016
@@ -547,7 +547,7 @@ read_only: true                   # Read-only filesystem (where possible)
 **Network Restrictions:**
 ```yaml
 # Environment variable controls relay access
-RELAY_ALLOWED_BACKENDS: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+RELAY_ALLOWED_BACKENDS: "10.0.0.0/8,172.16.0.0/12,192.168.x.y/16"
 # Only allows relay to private IP ranges, blocks public internet
 ```
 

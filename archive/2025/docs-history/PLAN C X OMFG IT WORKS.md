@@ -104,7 +104,7 @@ environment:
 #### **Reunion Plugin Configuration** (`/home/steam/data/reunion.cfg`)
 ```ini
 # CRITICAL: Required for non-Steam client support
-SteamIdHashSalt = MySecretSaltForXashClients123456789012345678901234567890
+SteamIdHashSalt = <a long random string of your own>
 AuthVersion = 3
 ```
 
@@ -148,12 +148,12 @@ Final working packet flow:
 
 **ReHLDS Server Logs**:
 ```
-L 08/15/2025 - 00:05:17: "[Xash3D]shane<5><STEAM_2:0:595492770><>" connected, address "127.0.0.1:54204"
+L 08/15/2025 - 00:05:17: "[Xash3D]shane<5><STEAM_2:0:<id>><>" connected, address "127.0.0.1:54204"
 ```
 
 **Proof of Success**:
 - ✅ Player connected with generated Steam ID
-- ✅ Reunion working (Steam ID: `STEAM_2:0:595492770`)  
+- ✅ Reunion working (Steam ID: `STEAM_2:0:<id>`)  
 - ✅ Can play alongside native Steam clients
 - ✅ Full game functionality in web browser
 

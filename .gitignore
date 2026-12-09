@@ -138,3 +138,9 @@ content/fetched/
 content/previews/
 content/opened.txt
 content/cs_museum/
+
+# Kept on the machine, never in the public repository (2026-12-09, roadmap #80):
+# the server's identity salt (copy reunion.cfg.example), and the review, which names the
+# machine and its addresses; the relay serves it from disk to the story and engine room.
+cs-server/shared/reunion.cfg
+docs/review/

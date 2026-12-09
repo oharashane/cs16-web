@@ -1,7 +1,7 @@
 now other clients are failing with "WebRTC using five or more STUN/TURN servers slows down discovery" and the xash engine fails to load 
 
 [TURN FIX] RTCPeerConnection configured with TURN/STUN: 
-[ { "urls": "stun:mainbrain:3478" }, { "urls": "turn:mainbrain:3478", "username": "lan", "credential": "lanpass" }, { "urls": "turn:mainbrain:3478?transport=tcp", "username": "lan", "credential": "lanpass" }, { "urls": "stun:stun.cloudflare.com:3478" }, { "urls": "stun:stun.l.google.com:19302" }, { "urls": "stun:stun1.l.google.com:19302" } ] 
+[ { "urls": "stun:the-server:3478" }, { "urls": "turn:the-server:3478", "username": "lan", "credential": "lanpass" }, { "urls": "turn:the-server:3478?transport=tcp", "username": "lan", "credential": "lanpass" }, { "urls": "stun:stun.cloudflare.com:3478" }, { "urls": "stun:stun.l.google.com:19302" }, { "urls": "stun:stun1.l.google.com:19302" } ] 
 
 it loads fine locally 
 
@@ -23,12 +23,12 @@ this is what cursor implemented if you want to revise
          return;
        }
        
-       // Your TURN/STUN servers on mainbrain + fallbacks
+       // Your TURN/STUN servers on the-server + fallbacks
        const ICE_SERVERS = [
          // Local TURN server (primary solution for problematic iMac)
-         { urls: 'stun:mainbrain:3478' },
-         { urls: 'turn:mainbrain:3478', username: 'lan', credential: 'lanpass' },
-         { urls: 'turn:mainbrain:3478?transport=tcp', username: 'lan', credential: 'lanpass' },
+         { urls: 'stun:the-server:3478' },
+         { urls: 'turn:the-server:3478', username: 'lan', credential: 'lanpass' },
+         { urls: 'turn:the-server:3478?transport=tcp', username: 'lan', credential: 'lanpass' },
          
          // Fallback public STUN servers
          { urls: 'stun:stun.cloudflare.com:3478' },
@@ -96,16 +96,16 @@ Replace the app’s iceServers instead of appending.
 
 Only force TURN when you want (via a query flag), so other iMacs keep their fast direct path.
 
-Keep everything on mainbrain; no per-machine edits.
+Keep everything on the-server; no per-machine edits.
 
 1) Replace your shim with this minimal, scoped version
 
-Put this before your compiled bundle in index.html on mainbrain (port 8080). It uses at most 3 ICE servers and overrides any existing ones. It also lets you enable TURN-only per session with ?relay=1.
+Put this before your compiled bundle in index.html on the-server (port 8080). It uses at most 3 ICE servers and overrides any existing ones. It also lets you enable TURN-only per session with ?relay=1.
 
 <script>
 /*
   Minimal ICE shim
-  - Uses only local TURN/STUN on mainbrain (≤3 entries)
+  - Uses only local TURN/STUN on the-server (≤3 entries)
   - Replaces any existing iceServers (does NOT concat)
   - Optional TURN-only mode via ?relay=1
 */
@@ -115,9 +115,9 @@ Put this before your compiled bundle in index.html on mainbrain (port 8080). It 
 
   // Tiny list: 1x STUN (optional), 1x TURN/UDP, 1x TURN/TCP
   const ICE_SERVERS = [
-    { urls: 'stun:mainbrain:3478' },
-    { urls: 'turn:mainbrain:3478', username: 'lan', credential: 'lanpass' },
-    { urls: 'turn:mainbrain:3478?transport=tcp', username: 'lan', credential: 'lanpass' },
+    { urls: 'stun:the-server:3478' },
+    { urls: 'turn:the-server:3478', username: 'lan', credential: 'lanpass' },
+    { urls: 'turn:the-server:3478?transport=tcp', username: 'lan', credential: 'lanpass' },
   ];
 
   // Enable TURN-only just for sessions with ?relay=1
@@ -153,7 +153,7 @@ Put this before your compiled bundle in index.html on mainbrain (port 8080). It 
 The TURN/STUN server implementation was successfully deployed but **did not resolve the problematic iMac issue**. 
 
 **What we tried:**
-- ✅ coturn TURN server on mainbrain:3478
+- ✅ coturn TURN server on the-server:3478
 - ✅ Minimal ICE shim with 3 servers
 - ✅ Query parameter control (?relay=1)
 - ✅ Both relay-only and mixed modes

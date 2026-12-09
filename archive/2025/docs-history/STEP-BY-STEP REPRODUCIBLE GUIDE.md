@@ -36,7 +36,7 @@ services:
 Create `cs-server/reunion.cfg`:
 ```
 # CRITICAL: Required for non-Steam client support
-SteamIdHashSalt = MySecretSaltForXashClients123456789012345678901234567890
+SteamIdHashSalt = <a long random string of your own>
 AuthVersion = 3
 ```
 

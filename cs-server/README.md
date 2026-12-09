@@ -38,8 +38,8 @@ docker-compose.yml   the one service, its mounts, its ports; reads ./.env
 entrypoint.sh        at start: links the content in, copies the config over, renders server.cfg, runs HLDS
 .env                 RCON_PASSWORD and SV_PASSWORD (mode 600, git-ignored)
 shared/              content, mounted read-only at /content: maps, wads, sounds, models (git-ignored, 1.7 GB)
-shared/addons/       the AMX Mod X configs that are ours (admins in users.ini, cmdaccess.ini) and metamod's plugin list
-shared/reunion.cfg   how a joining client gets an identity — see the review, "one identity for every browser"
+shared/addons/       the AMX Mod X configs that are ours (cmdaccess.ini; users.ini is a template, the live admins are the relay's file) and metamod's plugin list
+shared/reunion.cfg   how a joining client gets an identity; not committed: copy reunion.cfg.example and set your own salt
 main/                this server's config, mounted read-only at /config: server.cfg, plugins.ini, modes/, addons/
 main/modes/          <name>.cfg, <name>.maps.txt (ReGameDLL adds .txt to whatever mapcyclefile says), modes.json, current.cfg
 main/addons/         the game-type plugins and their configs: CSDM 2.1.3 (deathmatch), GunGame 2.13c, and csdm's module
