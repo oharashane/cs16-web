@@ -36,7 +36,7 @@ body{max-width:none;padding:0;overflow:hidden;background:#000}body::before{displ
 // to stand on, the mouse for looking, and E to activate what you face. A picture is a
 // map on display: E turns it into a monitor showing that map through the museum's
 // camera (the security monitors of cs_assault, in spirit), with the record, the
-// fly-through and a game against a bot a click away. The theatre's screen plays the
+// fly-through and a game against a bot a click away. The theater's screen plays the
 // recording; the plinths open their stations. What you reach is read off the camera
 // against the map's own list of things, which the generator wrote beside it.
 const WALL_SENTENCE = { entrance: 'A 2003 game, still playable, kept with everything people made for it.', game: 'Pick a name; the seats fill with bots.', maps: 'Valve’s own, the server’s, and what the curators have hung.', models: 'Skins and weapons people made; wear one in your own game.', workshop: 'Where the museum is made.', recordings: 'Matches as they were played, replayed by the game itself.', machine: 'How a 2003 game runs in a browser tab.', timeline: '1996 to now, and where this museum sits on it.', world: 'The public servers still running today, asked directly.', corridor: '' };
@@ -120,7 +120,7 @@ function prompt(t) {
 }
 function activate(t) {
   if (!t) return;
-  if (t.kind === 'recording') { showFrame('/recordings/' + encodeURIComponent(t.name), 'The theatre — ' + t.name); return; }
+  if (t.kind === 'recording') { showFrame('/recordings/' + encodeURIComponent(t.name), 'The theater — ' + t.name); return; }
   if (t.kind === 'station' || t.kind === 'exhibit') { showFrame(t.href, t.name); return; }
   if (t.kind === 'clip') { showFrame('/story', 'Thirty seconds of it'); return; }
   history.replaceState(null, '', '#a/' + t.id);

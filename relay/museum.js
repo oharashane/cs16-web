@@ -79,7 +79,7 @@ async function play(map, server, bots) {
 const rawOf = a => a.store === 'server' ? `/raw/maps/${encodeURIComponent(a.name)}.bsp` : '/drive/' + a.path.replace(/^.*\/organized\//, '').split('/').map(encodeURIComponent).join('/');
 async function drawPlan(a, box) {
   if (GUEST) {
-    if (box) box.innerHTML = hasPicture(a) ? `<img src="${planPicture(a)}" alt="${esc(a.name)} from above" style="width:100%;display:block;background:#0a0a0a" onerror="this.replaceWith(document.createTextNode('No plan for this one.'))"><p>From above — the map's own floors and roofs in their textures' colours, with the spawns and the bomb sites.</p>` : '<p>No plan for this one.</p>';
+    if (box) box.innerHTML = hasPicture(a) ? `<img src="${planPicture(a)}" alt="${esc(a.name)} from above" style="width:100%;display:block;background:#0a0a0a" onerror="this.replaceWith(document.createTextNode('No plan for this one.'))"><p>From above — the map's own floors and roofs in their textures' colors, with the spawns and the bomb sites.</p>` : '<p>No plan for this one.</p>';
     return null;
   }
   try {
@@ -153,7 +153,7 @@ async function drawPlan(a, box) {
       }
       if (count) legend.push(`<span style="color:${colour}">●</span> ${label} ${count}`);
     }
-    if (box) { box.innerHTML = ''; box.append(c); box.insertAdjacentHTML('beforeend', `<p>From above — the map's own floors and roofs in their textures' colours, low to high, and its ${ne.toLocaleString()} edges. ${legend.join(' · ')}</p>`); }
+    if (box) { box.innerHTML = ''; box.append(c); box.insertAdjacentHTML('beforeend', `<p>From above — the map's own floors and roofs in their textures' colors, low to high, and its ${ne.toLocaleString()} edges. ${legend.join(' · ')}</p>`); }
     return c;
   } catch (e) { if (box) box.innerHTML = `<p>No plan: ${esc(e.message)}</p>`; throw e; }
 }
@@ -264,7 +264,7 @@ async function artifact(id, opts = {}) {
   const d = await api('/artifacts/' + id); const a = d.artifact;
   dlg.dataset.link = opts.link || (location.origin + location.pathname + '#a/' + id);
   const fly = GUEST ? (a.kind === 'map' ? `/guest/fly?id=${a.id}` : '') : a.kind === 'map' ? (a.store === 'server' ? `/fly?path=${encodeURIComponent(a.name)}` : `/fly?path=${encodeURIComponent(a.path)}`) : '';
-  const rows = [['Family', FAMILY_WORDS[a.family] || a.family], ['Size', mb(a.bytes) + ' MB'], ['Says of itself', a.selfDescription], ['Sky', a.sky], ['Author', a.author], ['Year', a.year], ['Source', a.source ? { html: /^https?:\/\//i.test(a.source) ? `<a href="${esc(a.source)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source) } : ''], ['Licence', a.license], ['Curator’s note', a.note], CURATOR ? ['Store', a.store] : null, CURATOR ? ['Status', a.status] : null, a.inRotation ? ['In the rotation', 'yes'] : null, CURATOR && d.twins.length ? ['Same content elsewhere', d.twins.map(t => `${esc(t.store)}: ${esc(t.name)}`).join(', ')] : null, CURATOR && d.sameName.length ? ['Same name elsewhere', d.sameName.map(t => `<a href="#a/${t.id}">${esc(t.store)}</a>${t.identical ? ' (identical)' : ' (a different version)'}`).join(', ')] : null].filter(r => r && r[1]);
+  const rows = [['Family', FAMILY_WORDS[a.family] || a.family], ['Size', mb(a.bytes) + ' MB'], ['Says of itself', a.selfDescription], ['Sky', a.sky], ['Author', a.author], ['Year', a.year], ['Source', a.source ? { html: /^https?:\/\//i.test(a.source) ? `<a href="${esc(a.source)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source) } : ''], ['License', a.license], ['Curator’s note', a.note], CURATOR ? ['Store', a.store] : null, CURATOR ? ['Status', a.status] : null, a.inRotation ? ['In the rotation', 'yes'] : null, CURATOR && d.twins.length ? ['Same content elsewhere', d.twins.map(t => `${esc(t.store)}: ${esc(t.name)}`).join(', ')] : null, CURATOR && d.sameName.length ? ['Same name elsewhere', d.sameName.map(t => `<a href="#a/${t.id}">${esc(t.store)}</a>${t.identical ? ' (identical)' : ' (a different version)'}`).join(', ')] : null].filter(r => r && r[1]);
   // in the museum, the record opens with the map itself live at the top — the museum's camera, from above — beside its plan
   const monitor = opts.monitor && a.kind === 'map' && fly ? `<div class="exhibit-top"><div class="monitor"><iframe src="${fly}&still=1&pose=aerial" allow="pointer-lock" title="${esc(a.name)} through the museum's camera"></iframe><span class="cam">● CAM ${esc(a.name.toUpperCase())}</span><span class="hint">drag to look · WASD to fly</span></div><div class="plan" id="plan"><p>drawing the map from above…</p></div></div>` : '';
   const html = `
@@ -284,8 +284,8 @@ async function artifact(id, opts = {}) {
       <label><span>Author</span><input type="text" name="author" value="${esc(a.author)}"></label>
       <label><span>Year</span><input type="text" name="year" value="${esc(a.year ?? '')}" size="6"></label>
       <label><span>Source</span><input type="text" name="source" value="${esc(a.source)}"></label>
-      <label><span>Licence</span><input type="text" name="license" value="${esc(a.license)}"></label>
-      <label><span>Tags to add</span><input type="text" name="add" placeholder="comma-separated: favourite, needs-fixing"></label>
+      <label><span>License</span><input type="text" name="license" value="${esc(a.license)}"></label>
+      <label><span>Tags to add</span><input type="text" name="add" placeholder="comma-separated: favorite, needs-fixing"></label>
       <button type="submit">Save, as ${esc(ME.name)}</button></form>` : ''}
     ${CURATOR ? `<h3>What it needs <span class="muted">${d.deps.length}, ${d.deps.filter(x => x.location === 'missing').length} missing</span></h3>
     <table>${d.deps.map(x => `<tr><td>${esc(x.kind)}</td><td><code>${esc(x.path)}</code></td><td class="${x.location === 'missing' ? 'no' : ''}">${esc(x.location)}${x.fatal ? ' <b>fatal</b>' : ''}</td><td class="muted">${esc(x.note)}</td></tr>`).join('')}</table>` : (d.deps.some(x => x.location === 'missing') ? `<p class="muted small">${d.deps.filter(x => x.location === 'missing').length} of the files it names are nowhere; the game does without them.</p>` : '')}
