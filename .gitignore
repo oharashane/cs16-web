@@ -144,3 +144,6 @@ content/cs_museum/
 # machine and its addresses; the relay serves it from disk to the story and engine room.
 cs-server/shared/reunion.cfg
 docs/review/
+
+# The museum's trimmed maps for visitors, built on first look (relay/guestfly.go)
+content/fly/

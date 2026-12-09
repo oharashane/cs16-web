@@ -160,9 +160,8 @@ async function drawPlan(a, box) {
 
 // --- a model, turning -------------------------------------------------------------------------
 async function drawModel(a, box) {
-  if (GUEST) { box.innerHTML = hasPicture(a) ? `<img src="${picture(a)}" alt="${esc(a.name)}" style="width:100%;display:block">` : ''; return; }
   try {
-    const url = wearUrl(a);
+    const url = GUEST ? `/guest/model/${a.id}.mdl` : wearUrl(a);   // a guest: only what is on display, through its record
     const r = await fetch(url); if (!r.ok) throw new Error(r.status);
     const buf = await r.arrayBuffer(), dv = new DataView(buf), b = new Uint8Array(buf);
     const str = (o, n) => { let t = ''; for (let i = 0; i < n && b[o + i]; i++) t += String.fromCharCode(b[o + i]); return t; };
@@ -264,7 +263,7 @@ async function artifact(id, opts = {}) {
   showBody('<p class="muted">loading…</p>', '…');
   const d = await api('/artifacts/' + id); const a = d.artifact;
   dlg.dataset.link = opts.link || (location.origin + location.pathname + '#a/' + id);
-  const fly = GUEST ? '' : a.kind === 'map' ? (a.store === 'server' ? `/fly?path=${encodeURIComponent(a.name)}` : `/fly?path=${encodeURIComponent(a.path)}`) : '';
+  const fly = GUEST ? (a.kind === 'map' ? `/guest/fly?id=${a.id}` : '') : a.kind === 'map' ? (a.store === 'server' ? `/fly?path=${encodeURIComponent(a.name)}` : `/fly?path=${encodeURIComponent(a.path)}`) : '';
   const rows = [['Family', FAMILY_WORDS[a.family] || a.family], ['Size', mb(a.bytes) + ' MB'], ['Says of itself', a.selfDescription], ['Sky', a.sky], ['Author', a.author], ['Year', a.year], ['Source', a.source ? { html: /^https?:\/\//i.test(a.source) ? `<a href="${esc(a.source)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source) } : ''], ['Licence', a.license], ['Curator’s note', a.note], CURATOR ? ['Store', a.store] : null, CURATOR ? ['Status', a.status] : null, a.inRotation ? ['In the rotation', 'yes'] : null, CURATOR && d.twins.length ? ['Same content elsewhere', d.twins.map(t => `${esc(t.store)}: ${esc(t.name)}`).join(', ')] : null, CURATOR && d.sameName.length ? ['Same name elsewhere', d.sameName.map(t => `<a href="#a/${t.id}">${esc(t.store)}</a>${t.identical ? ' (identical)' : ' (a different version)'}`).join(', ')] : null].filter(r => r && r[1]);
   // in the museum, the record opens with the map itself live at the top — the museum's camera, from above — beside its plan
   const monitor = opts.monitor && a.kind === 'map' && fly ? `<div class="exhibit-top"><div class="monitor"><iframe src="${fly}&still=1&pose=aerial" allow="pointer-lock" title="${esc(a.name)} through the museum's camera"></iframe><span class="cam">● CAM ${esc(a.name.toUpperCase())}</span><span class="hint">drag to look · WASD to fly</span></div><div class="plan" id="plan"><p>drawing the map from above…</p></div></div>` : '';

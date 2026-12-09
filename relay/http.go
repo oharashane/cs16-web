@@ -71,6 +71,12 @@ func newHandler(cfg Config) http.Handler {
 	mux.HandleFunc("DELETE /api/demos/{name}", adminsOnly(cfg, demoHandler(cfg)))
 	mux.HandleFunc("GET /demos", redirectTo("/recordings", http.StatusFound))
 	mux.HandleFunc("GET /fly", adminOnly(cfg, flyPage(cfg)))
+	// A guest's 3D views, for what is on display (guestfly.go): the map with its own textures
+	// written in, its sky, and a model to turn.
+	mux.HandleFunc("GET /guest/fly", guestFlyPage(cfg))
+	mux.HandleFunc("GET /guest/fly/{file}", guestFlyFile(cfg))
+	mux.HandleFunc("GET /guest/fly/{id}/sky/{file}", guestSkyFile(cfg))
+	mux.HandleFunc("GET /guest/model/{file}", guestModelFile(cfg))
 	mux.HandleFunc("GET /api/plan", adminOnly(cfg, planHandler(cfg)))
 	mux.HandleFunc("GET /verify", adminOnly(cfg, verifyPage))
 	// The all-seeing eye: public servers with people on them, and a door to each.
