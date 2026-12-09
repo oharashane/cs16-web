@@ -32,11 +32,13 @@ document.addEventListener('DOMContentLoaded', () => meReady.then(() => { const s
 // --- the pictures --------------------------------------------------------------------------
 // The previews are made offline (scripts/previews.mjs) and kept under content/previews by
 // the record's id: <id>.jpg is the picture, <id>-plan.png the map from above.
-const picture = a => `/content/previews/${a.id}.jpg`;
-const planPicture = a => `/content/previews/${a.id}-plan.png`;
+let PV = '';   // the pictures' version, from /api/previews: a redrawn picture gets a new address
+const pv = () => PV ? '?v=' + PV : '';
+const picture = a => `/content/previews/${a.id}.jpg${pv()}`;
+const planPicture = a => `/content/previews/${a.id}-plan.png${pv()}`;
 // which records have pictures, asked once, so a card without one asks for nothing
 let PREVIEWS = null;
-const previewsReady = fetch('/api/previews').then(r => r.ok ? r.json() : {}).then(d => { PREVIEWS = new Set(d.ids || []); }).catch(() => { PREVIEWS = new Set(); });
+const previewsReady = fetch('/api/previews').then(r => r.ok ? r.json() : {}).then(d => { PREVIEWS = new Set(d.ids || []); PV = /^[0-9a-z]{1,12}$/.test(d.v || '') ? d.v : ''; }).catch(() => { PREVIEWS = new Set(); });
 const hasPicture = a => PREVIEWS ? PREVIEWS.has(a.id) : false;
 
 function cardHtml(a) {
@@ -271,7 +273,7 @@ async function artifact(id, opts = {}) {
     ${monitor}
     ${monitor ? '' : a.kind === 'map' ? '<div class="plan" id="plan"><p>drawing the map from above…</p></div>' : a.kind === 'model' ? '<div class="plan" id="plan"><p>reading the model…</p></div>' : ''}
     <p class="sub">${esc(a.kind)} · ${esc(FAMILY_SHORT[a.family] || a.family)} · ${stars(a)}${a.shown ? '' : ' · <span class="muted">in the backlog, not on display</span>'}</p>
-    ${hasPicture(a) ? `<div class="shots" id="shots">${[1, 2, 3].map(n => `<img src="/content/previews/${a.id}${n === 1 ? '' : '-' + n}.jpg" alt="" onerror="this.remove()">`).join('')}</div>` : ''}
+    ${hasPicture(a) ? `<div class="shots" id="shots">${[1, 2, 3].map(n => `<img src="/content/previews/${a.id}${n === 1 ? '' : '-' + n}.jpg${pv()}" alt="" onerror="this.remove()">`).join('')}</div>` : ''}
     <p class="doors">${fly ? `<a href="${fly}" data-fly-url="${fly}" data-title="${esc(a.name)} — fly-through">Fly through it</a>` : ''}${a.kind === 'map' && !a.fatal && !GUEST ? `<a href="#" data-play="${esc(a.name)}" data-bots="1">Play it against a bot</a><a href="#" data-play="${esc(a.name)}">Play it, empty (the lab)</a>` : ''}${a.kind === 'map' && !a.fatal && CURATOR && a.store === 'server' ? `<a href="#" data-play="${esc(a.name)}" data-server="main">Load it on the server, for everyone</a>` : ''}${a.kind === 'demo' && a.store === 'server' ? `<a href="/recordings/${encodeURIComponent(a.name)}.dem" target="_blank">Play the recording</a>` : ''}</p>
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v && v.html != null ? v.html : esc(v)}</dd>`).join('')}</dl>
     <p>${a.said.map(t => `<span class="tag said" title="${esc(t.by)}">${esc(t.value)}</span>`).join('')}${a.tags.filter(t => CURATOR || !/^(has|size):/.test(t)).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</p>

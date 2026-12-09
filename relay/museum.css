@@ -28,7 +28,7 @@ nav.wings a{padding:5px 11px;border:1px solid var(--line-soft);background:rgba(0
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:.6rem 0}
 .card{display:block;background:var(--card);border:1px solid var(--line);overflow:hidden;text-decoration:none;color:inherit;cursor:pointer}
 .card:hover{border-color:var(--line-strong);text-decoration:none}.card .pic{aspect-ratio:16/10;background:var(--well) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-end;border-bottom:1px solid var(--line-soft)}
-.card .pic img{width:100%;height:100%;object-fit:cover;display:block}.card .pic .fam{font-size:10px;font-weight:700;background:rgba(0,0,0,.7);color:var(--orange);padding:1px 6px}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}.card .pic{position:relative}.card .pic .fam{position:absolute;right:0;bottom:0;font-size:10px;font-weight:700;background:rgba(0,0,0,.7);color:var(--orange);padding:1px 6px}
 .card .body{padding:7px 10px}.card b{display:block;font-size:13px;color:var(--orange)}.card .line{font-size:11px;color:var(--dim);display:flex;justify-content:space-between;gap:.5rem}
 /* tiles: text cards with a number or a paragraph */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}

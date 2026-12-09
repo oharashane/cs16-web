@@ -281,9 +281,13 @@ func museumAsset(kind string, body []byte) http.HandlerFunc {
 func previewsList(cfg Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids := []int64{}
+		var newest int64 // the latest picture's time: the pages put it on every picture address, so a redrawn picture is fetched afresh past Cloudflare's copies
 		entries, _ := os.ReadDir(filepath.Join(cfg.ContentDir, "previews"))
 		for _, e := range entries {
 			name := e.Name()
+			if info, err := e.Info(); err == nil && info.ModTime().Unix() > newest {
+				newest = info.ModTime().Unix()
+			}
 			if !strings.HasSuffix(name, ".jpg") || strings.Contains(name, "-") {
 				continue
 			}
@@ -292,7 +296,7 @@ func previewsList(cfg Config) http.HandlerFunc {
 			}
 		}
 		w.Header().Set("Cache-Control", "no-cache")
-		writeJSON(w, map[string]any{"ids": ids})
+		writeJSON(w, map[string]any{"ids": ids, "v": strconv.FormatInt(newest, 36)})
 	}
 }
 

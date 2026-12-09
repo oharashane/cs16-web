@@ -622,3 +622,14 @@ func TestRawContentAndDemoHeaders(t *testing.T) {
 		t.Fatalf("the delete left the file")
 	}
 }
+
+// Every museum page asks for the script and style by their current version (Cloudflare keeps
+// unversioned copies in browsers for hours).
+func TestMuseumPagesAskForVersionedAssets(t *testing.T) {
+	js, css := "/museum.js?v="+assetVersion(museumJS), "/museum.css?v="+assetVersion(museumCSS)
+	for name, page := range map[string]string{"lobby": lobbyHTML, "maps": mapsWingHTML, "models": modelsHTML, "curators": curatorsHTML, "cs_museum": csMuseumHTML, "demos": demosHTML, "people": string(peopleHTML), "telemetry": string(telemetryHTML), "catalogue": string(catalogueHTML)} {
+		if !strings.Contains(page, js) || !strings.Contains(page, css) || strings.Contains(page, `src="/museum.js"`) {
+			t.Errorf("%s does not ask for the versioned script and style", name)
+		}
+	}
+}
