@@ -255,8 +255,8 @@ func outsideServer(to string) (*ServerConfig, error) {
 		}
 		ip = addrs[0]
 	}
-	if ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() {
-		return nil, fmt.Errorf("%s is not outside", host)
+	if !onInternet(ip) {
+		return nil, fmt.Errorf("%s is not on the public internet", host)
 	}
 	info, err := a2sInfo(net.JoinHostPort(ip.String(), portText), 2*time.Second)
 	if err != nil {

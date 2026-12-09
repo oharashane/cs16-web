@@ -19,7 +19,7 @@ func newHandler(cfg Config) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/heartbeat", healthHandler)
 	mux.HandleFunc("GET /api/servers", serversHandler(cfg))
-	mux.HandleFunc("GET /api/sessions", sessionsHandler)
+	mux.HandleFunc("GET /api/sessions", sessionsHandler(cfg))
 	mux.HandleFunc("GET /api/metrics", metricsHandler)
 	mux.HandleFunc("GET /ws/{port}", websocketHandler(cfg))
 	mux.HandleFunc("GET /websocket", websocketHandler(cfg)) // the address the 2025 client dials
@@ -99,8 +99,9 @@ func newHandler(cfg Config) http.Handler {
 //
 // What is deliberately outside it: /api/servers, /api/sessions, /api/metrics and the
 // signalling socket. The first three are how darkoak's room watches this machine and say
-// nothing secret; the last carries no game until a server accepts the player, and the
-// server has its own password.
+// nothing secret (/api/sessions names people and their addresses only to the admin key);
+// the socket reaches only the house's own servers for a stranger, carries no game until
+// a server accepts the player, and the server has its own password.
 func adminOnly(cfg Config, next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if cfg.AdminKey == "" && cfg.Password == "" {
@@ -524,7 +525,13 @@ type Session struct {
 	RttMs *float64 `json:"rtt_ms"`
 }
 
-func sessionsHandler(w http.ResponseWriter, r *http.Request) {
+// Who is playing and from where is for the admin key alone (darkoak's room holds it);
+// anyone else sees the sessions without the person's name or address.
+func sessionsHandler(cfg Config) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) { sessionsList(w, r, holdsAdminKey(cfg, r)) }
+}
+
+func sessionsList(w http.ResponseWriter, r *http.Request, full bool) {
 	sessions := []Session{}
 	for _, conn := range serverManager.Connections() {
 		session := Session{
@@ -538,6 +545,9 @@ func sessionsHandler(w http.ResponseWriter, r *http.Request) {
 			PacketsFromServer: conn.PacketsFromServer.Load(),
 			BytesToServer:     conn.BytesToServer.Load(),
 			BytesFromServer:   conn.BytesFromServer.Load(),
+		}
+		if !full {
+			session.Name, session.Remote = "", ""
 		}
 		if conn.Server != nil {
 			session.ServerName, session.Port = conn.Server.Name, conn.Server.Port

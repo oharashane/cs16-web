@@ -74,10 +74,15 @@ type websocketMessage struct {
 
 // resolveServer finds the game server a signalling request is for: /ws/{port}, or the
 // older ?server=port. The server must be one discovery has seen and seen recently.
-func resolveServer(r *http.Request) (*ServerConfig, int, error) {
+func resolveServer(cfg Config, r *http.Request) (*ServerConfig, int, error) {
 	// A server outside the house: ?to=host:port, probed now (eye.go). The bridge is the
 	// same; the socket's other end is somebody else's machine.
 	if to := r.URL.Query().Get("to"); to != "" {
+		// Only for people the house invited: for anyone else the relay would be an open
+		// bridge from the house's address to any server on the internet (roadmap #79).
+		if !mayGoOutside(cfg, r) {
+			return nil, http.StatusForbidden, fmt.Errorf("servers outside the house are for invited players")
+		}
 		server, err := outsideServer(to)
 		if err != nil {
 			return nil, http.StatusBadGateway, err
@@ -107,7 +112,7 @@ func websocketHandler(cfg Config) http.HandlerFunc {
 }
 
 func websocketSession(cfg Config, w http.ResponseWriter, r *http.Request) {
-	server, status, err := resolveServer(r)
+	server, status, err := resolveServer(cfg, r)
 	if err != nil {
 		http.Error(w, err.Error(), status)
 		return

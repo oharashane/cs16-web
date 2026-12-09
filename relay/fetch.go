@@ -9,6 +9,8 @@ package main
 
 import (
 	"io"
+	"io/fs"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,8 +21,37 @@ import (
 
 const fetchLimit = 64 << 20 // no game file is bigger
 
+// fetchKeep is the most the relay keeps of other sites' files on its disk; past it, a file
+// is passed through and not kept.
+const fetchKeep = 4 << 30
+
+// fetchClient reaches only the public internet: the address check runs on the socket, so
+// it holds for a name that resolves inward and for a redirect that points inward (roadmap
+// #79). No proxy from the environment, for the same reason.
+func fetchClient() *http.Client {
+	dialer := &net.Dialer{Timeout: 15 * time.Second, Control: publicOnly}
+	return &http.Client{Timeout: 90 * time.Second, Transport: &http.Transport{
+		Proxy: nil, DialContext: dialer.DialContext, TLSHandshakeTimeout: 15 * time.Second,
+		ResponseHeaderTimeout: 30 * time.Second, MaxIdleConns: 8, IdleConnTimeout: 60 * time.Second,
+	}}
+}
+
+// keptBytes is how much of other sites' files is on disk now.
+func keptBytes(dir string) int64 {
+	var total int64
+	filepath.WalkDir(dir, func(_ string, entry fs.DirEntry, err error) error {
+		if err == nil && !entry.IsDir() {
+			if info, err := entry.Info(); err == nil {
+				total += info.Size()
+			}
+		}
+		return nil
+	})
+	return total
+}
+
 func fetchHandler(cfg Config) http.HandlerFunc {
-	client := &http.Client{Timeout: 90 * time.Second}
+	client := fetchClient()
 	return func(w http.ResponseWriter, r *http.Request) {
 		raw := r.URL.Query().Get("url")
 		u, err := url.Parse(raw)
@@ -53,7 +84,7 @@ func fetchHandler(cfg Config) http.HandlerFunc {
 		req.Header.Set("User-Agent", eyeAgent)
 		res, err := client.Do(req)
 		if err != nil {
-			http.Error(w, "the site did not answer: "+err.Error(), http.StatusBadGateway)
+			http.Error(w, "the site did not answer", http.StatusBadGateway)
 			return
 		}
 		defer res.Body.Close()
@@ -66,8 +97,10 @@ func fetchHandler(cfg Config) http.HandlerFunc {
 			http.Error(w, "the file could not be read, or is too big to be a game file", http.StatusBadGateway)
 			return
 		}
-		if err := os.MkdirAll(filepath.Dir(local), 0o755); err == nil {
-			_ = os.WriteFile(local, body, 0o644)
+		if fetched := filepath.Join(cfg.ContentDir, "fetched"); keptBytes(fetched)+int64(len(body)) <= fetchKeep {
+			if err := os.MkdirAll(filepath.Dir(local), 0o755); err == nil {
+				_ = os.WriteFile(local, body, 0o644)
+			}
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Header().Set("Cache-Control", "public, max-age=86400")
