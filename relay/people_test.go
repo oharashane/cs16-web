@@ -200,12 +200,13 @@ func TestMapsPageIsForAnyoneSignedIn(t *testing.T) {
 	r.AddCookie(&http.Cookie{Name: personCookie, Value: player.Token})
 	rr := httptest.NewRecorder()
 	handler.ServeHTTP(rr, r)
-	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "catalogue.json") {
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"name":"kid"`) {
 		t.Fatalf("/maps for a player: %d", rr.Code)
 	}
+	// A stranger sees the open wing as a guest (door.go): nobody written in as who is here.
 	rr = httptest.NewRecorder()
 	handler.ServeHTTP(rr, httptest.NewRequest("GET", "/maps", nil))
-	if rr.Code != http.StatusUnauthorized {
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "__GUEST__ = true") || strings.Contains(rr.Body.String(), "kid") {
 		t.Fatalf("/maps for a stranger: %d", rr.Code)
 	}
 }

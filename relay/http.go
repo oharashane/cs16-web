@@ -42,17 +42,24 @@ func newHandler(cfg Config) http.Handler {
 	mux.HandleFunc("GET /telemetry", adminsOnly(cfg, telemetryPage))
 	// The maps and what each needs, from content/catalogue.json; for anyone signed in.
 	// The museum's wings, and where the old doors led.
-	mux.HandleFunc("GET /{$}", adminOnly(cfg, wingPage(cfg, lobbyHTML)))
-	mux.HandleFunc("GET /maps", adminOnly(cfg, wingPage(cfg, mapsWingHTML)))
-	mux.HandleFunc("GET /models", adminOnly(cfg, wingPage(cfg, modelsHTML)))
+	// The lobby and the maps and models wings are open to everyone, read-only (door.go,
+	// roadmap #83): a guest gets them without the member-only parts. The rest stays behind
+	// the login.
+	mux.HandleFunc("GET /{$}", museumDoor(cfg, memberPage(cfg, lobbyHTML), guestPage(lobbyHTML)))
+	mux.HandleFunc("GET /maps", museumDoor(cfg, memberPage(cfg, mapsWingHTML), guestPage(mapsWingHTML)))
+	mux.HandleFunc("GET /models", museumDoor(cfg, memberPage(cfg, modelsHTML), guestPage(modelsHTML)))
+	mux.HandleFunc("GET /robots.txt", robotsTxt)
+	mux.HandleFunc("GET /favicon.png", clientFile(cfg, "favicon.png"))
+	mux.HandleFunc("GET /play/background.jpg", clientFile(cfg, "background.jpg"))
+	mux.HandleFunc("GET /content/previews/{file}", previewFile(cfg))
 	mux.HandleFunc("GET /curators", adminOnly(cfg, wingPage(cfg, curatorsHTML)))
 	mux.HandleFunc("GET /cs_museum", adminOnly(cfg, wingPage(cfg, csMuseumHTML))) // the proof of concept: the museum as a map
 	mux.HandleFunc("GET /recordings", adminOnly(cfg, wingPage(cfg, demosHTML)))
 	mux.HandleFunc("GET /recordings/{name}", adminOnly(cfg, demoPlayerPage(cfg)))
-	mux.HandleFunc("GET /museum.js", adminOnly(cfg, museumAsset("text/javascript; charset=utf-8", museumJS)))
-	mux.HandleFunc("GET /museum.css", adminOnly(cfg, museumAsset("text/css; charset=utf-8", museumCSS)))
+	mux.HandleFunc("GET /museum.js", museumAsset("text/javascript; charset=utf-8", museumJS))
+	mux.HandleFunc("GET /museum.css", museumAsset("text/css; charset=utf-8", museumCSS))
 	mux.HandleFunc("GET /roadmap.md", adminOnly(cfg, roadmapFile(cfg)))
-	mux.HandleFunc("GET /api/previews", adminOnly(cfg, previewsList(cfg)))
+	mux.HandleFunc("GET /api/previews", previewsList(cfg))
 	mux.HandleFunc("GET /museum", redirectTo("/curators", http.StatusFound))
 	mux.HandleFunc("GET /eye", redirectTo("/world", http.StatusFound))
 	mux.HandleFunc("GET /tour", redirectTo("/story", http.StatusFound))
@@ -68,9 +75,9 @@ func newHandler(cfg Config) http.Handler {
 	mux.HandleFunc("GET /verify", adminOnly(cfg, verifyPage))
 	// The all-seeing eye: public servers with people on them, and a door to each.
 	// The museum: the collection's pages for every visitor, records from darkoak.
-	mux.HandleFunc("GET /api/museum/rooms", adminOnly(cfg, museumRooms(cfg)))
-	mux.HandleFunc("GET /api/museum/artifacts", adminOnly(cfg, museumArtifacts(cfg)))
-	mux.HandleFunc("GET /api/museum/artifacts/{id}", adminOnly(cfg, museumArtifacts(cfg)))
+	mux.HandleFunc("GET /api/museum/rooms", museumDoor(cfg, museumRooms(cfg), guestRooms(cfg)))
+	mux.HandleFunc("GET /api/museum/artifacts", museumDoor(cfg, museumArtifacts(cfg), guestArtifacts(cfg)))
+	mux.HandleFunc("GET /api/museum/artifacts/{id}", museumDoor(cfg, museumArtifacts(cfg), guestArtifacts(cfg)))
 	mux.HandleFunc("POST /api/museum/artifacts/{id}/say", adminOnly(cfg, museumSay(cfg)))
 	mux.HandleFunc("POST /api/museum/artifacts/{id}/vote", adminOnly(cfg, museumVote(cfg)))
 	mux.HandleFunc("POST /api/museum/play", adminOnly(cfg, museumPlay(cfg)))

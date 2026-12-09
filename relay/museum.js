@@ -14,6 +14,8 @@ const FAMILY_WORDS = { classic: 'Classic — bombs and hostages', arena: 'Arena 
 const FAMILY_SHORT = { classic: 'classic', arena: 'arena', climb: 'climb', surf: 'surf', zombie: 'zombie', deathrun: 'deathrun', 'hide-and-seek': 'hide and seek', escape: 'escape', jailbreak: 'jailbreak', minigame: 'minigame', other: 'other', player: 'player skin', weapon: 'weapon', prop: 'prop', textures: 'textures' };
 let ME = typeof __ME__ !== 'undefined' ? __ME__ : null;
 let CURATOR = !!(ME && ME.curator);
+// a guest: the museum's open wings with no invitation or login (the relay writes this in)
+const GUEST = typeof __GUEST__ !== 'undefined' && !!__GUEST__;
 // a page the relay does not write into (the story, the engine room) asks who is here
 const meReady = ME !== null || typeof __ME__ !== 'undefined' ? Promise.resolve() : fetch('/api/me').then(r => r.ok ? r.json() : null).then(d => { if (d && d.name) { ME = { name: d.name, curator: d.role === 'admin' }; CURATOR = ME.curator; } }).catch(() => {});
 
@@ -21,9 +23,9 @@ async function api(path, opts) { const r = await fetch('/api/museum' + path, opt
 const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 // --- the wings' nav ----------------------------------------------------------------------
-const WINGS = [['/', 'Lobby'], ['/play', 'Play'], ['/maps', 'Maps'], ['/models', 'Models'], ['/recordings', 'Recordings'], ['/story', 'The story'], ['/engine', 'The engine'], ['/world', 'The wider world'], ['/curators', 'The curators’ room']];
+const WINGS = GUEST ? [['/', 'Lobby'], ['/maps', 'Maps'], ['/models', 'Models']] : [['/', 'Lobby'], ['/play', 'Play'], ['/maps', 'Maps'], ['/models', 'Models'], ['/recordings', 'Recordings'], ['/story', 'The story'], ['/engine', 'The engine'], ['/world', 'The wider world'], ['/curators', 'The curators’ room']];
 function navHtml(here) {
-  return `<nav class="wings">${WINGS.map(([h, t]) => `<a href="${h}"${h === here ? ' class="here"' : ''}>${t}</a>`).join('')}<span class="who">${ME ? `${esc(ME.name)}${CURATOR ? ', curator' : ''}` : 'the family login'}</span></nav>`;
+  return `<nav class="wings">${WINGS.map(([h, t]) => `<a href="${h}"${h === here ? ' class="here"' : ''}>${t}</a>`).join('')}<span class="who">${ME ? `${esc(ME.name)}${CURATOR ? ', curator' : ''}` : GUEST ? 'open to visitors' : 'the family login'}</span></nav>`;
 }
 document.addEventListener('DOMContentLoaded', () => meReady.then(() => { const slot = document.querySelector('[data-nav]'); if (slot) slot.outerHTML = navHtml(slot.dataset.nav); }));
 
@@ -76,6 +78,10 @@ async function play(map, server, bots) {
 // the spawns, the bomb sites and the hostages sit on top. Returns the canvas.
 const rawOf = a => a.store === 'server' ? `/raw/maps/${encodeURIComponent(a.name)}.bsp` : '/drive/' + a.path.replace(/^.*\/organized\//, '').split('/').map(encodeURIComponent).join('/');
 async function drawPlan(a, box) {
+  if (GUEST) {
+    if (box) box.innerHTML = hasPicture(a) ? `<img src="${planPicture(a)}" alt="${esc(a.name)} from above" style="width:100%;display:block;background:#0a0a0a" onerror="this.replaceWith(document.createTextNode('No plan for this one.'))"><p>From above — the map's own floors and roofs in their textures' colours, with the spawns and the bomb sites.</p>` : '<p>No plan for this one.</p>';
+    return null;
+  }
   try {
     const r = await fetch(rawOf(a)); if (!r.ok) throw new Error(r.status);
     const buf = await r.arrayBuffer(), dv = new DataView(buf);
@@ -154,6 +160,7 @@ async function drawPlan(a, box) {
 
 // --- a model, turning -------------------------------------------------------------------------
 async function drawModel(a, box) {
+  if (GUEST) { box.innerHTML = hasPicture(a) ? `<img src="${picture(a)}" alt="${esc(a.name)}" style="width:100%;display:block">` : ''; return; }
   try {
     const url = wearUrl(a);
     const r = await fetch(url); if (!r.ok) throw new Error(r.status);
@@ -257,8 +264,8 @@ async function artifact(id, opts = {}) {
   showBody('<p class="muted">loading…</p>', '…');
   const d = await api('/artifacts/' + id); const a = d.artifact;
   dlg.dataset.link = opts.link || (location.origin + location.pathname + '#a/' + id);
-  const fly = a.kind === 'map' ? (a.store === 'server' ? `/fly?path=${encodeURIComponent(a.name)}` : `/fly?path=${encodeURIComponent(a.path)}`) : '';
-  const rows = [['Family', FAMILY_WORDS[a.family] || a.family], ['Size', mb(a.bytes) + ' MB'], ['Says of itself', a.selfDescription], ['Sky', a.sky], ['Author', a.author], ['Year', a.year], ['Source', a.source ? `<a href="${esc(a.source)}" target="_blank">${esc(a.source)}</a>` : ''], ['Licence', a.license], ['Curator’s note', a.note], CURATOR ? ['Store', a.store] : null, CURATOR ? ['Status', a.status] : null, a.inRotation ? ['In the rotation', 'yes'] : null, CURATOR && d.twins.length ? ['Same content elsewhere', d.twins.map(t => `${esc(t.store)}: ${esc(t.name)}`).join(', ')] : null, CURATOR && d.sameName.length ? ['Same name elsewhere', d.sameName.map(t => `<a href="#a/${t.id}">${esc(t.store)}</a>${t.identical ? ' (identical)' : ' (a different version)'}`).join(', ')] : null].filter(r => r && r[1]);
+  const fly = GUEST ? '' : a.kind === 'map' ? (a.store === 'server' ? `/fly?path=${encodeURIComponent(a.name)}` : `/fly?path=${encodeURIComponent(a.path)}`) : '';
+  const rows = [['Family', FAMILY_WORDS[a.family] || a.family], ['Size', mb(a.bytes) + ' MB'], ['Says of itself', a.selfDescription], ['Sky', a.sky], ['Author', a.author], ['Year', a.year], ['Source', a.source ? { html: /^https?:\/\//i.test(a.source) ? `<a href="${esc(a.source)}" target="_blank" rel="noopener">${esc(a.source)}</a>` : esc(a.source) } : ''], ['Licence', a.license], ['Curator’s note', a.note], CURATOR ? ['Store', a.store] : null, CURATOR ? ['Status', a.status] : null, a.inRotation ? ['In the rotation', 'yes'] : null, CURATOR && d.twins.length ? ['Same content elsewhere', d.twins.map(t => `${esc(t.store)}: ${esc(t.name)}`).join(', ')] : null, CURATOR && d.sameName.length ? ['Same name elsewhere', d.sameName.map(t => `<a href="#a/${t.id}">${esc(t.store)}</a>${t.identical ? ' (identical)' : ' (a different version)'}`).join(', ')] : null].filter(r => r && r[1]);
   // in the museum, the record opens with the map itself live at the top — the museum's camera, from above — beside its plan
   const monitor = opts.monitor && a.kind === 'map' && fly ? `<div class="exhibit-top"><div class="monitor"><iframe src="${fly}&still=1&pose=aerial" allow="pointer-lock" title="${esc(a.name)} through the museum's camera"></iframe><span class="cam">● CAM ${esc(a.name.toUpperCase())}</span><span class="hint">drag to look · WASD to fly</span></div><div class="plan" id="plan"><p>drawing the map from above…</p></div></div>` : '';
   const html = `
@@ -266,11 +273,11 @@ async function artifact(id, opts = {}) {
     ${monitor ? '' : a.kind === 'map' ? '<div class="plan" id="plan"><p>drawing the map from above…</p></div>' : a.kind === 'model' ? '<div class="plan" id="plan"><p>reading the model…</p></div>' : ''}
     <p class="sub">${esc(a.kind)} · ${esc(FAMILY_SHORT[a.family] || a.family)} · ${stars(a)}${a.shown ? '' : ' · <span class="muted">in the backlog, not on display</span>'}</p>
     ${hasPicture(a) ? `<div class="shots" id="shots">${[1, 2, 3].map(n => `<img src="/content/previews/${a.id}${n === 1 ? '' : '-' + n}.jpg" alt="" onerror="this.remove()">`).join('')}</div>` : ''}
-    <p class="doors">${fly ? `<a href="${fly}" data-fly-url="${fly}" data-title="${esc(a.name)} — fly-through">Fly through it</a>` : ''}${a.kind === 'map' && !a.fatal ? `<a href="#" data-play="${esc(a.name)}" data-bots="1">Play it against a bot</a><a href="#" data-play="${esc(a.name)}">Play it, empty (the lab)</a>` : ''}${a.kind === 'map' && !a.fatal && CURATOR && a.store === 'server' ? `<a href="#" data-play="${esc(a.name)}" data-server="main">Load it on the server, for everyone</a>` : ''}${a.kind === 'demo' && a.store === 'server' ? `<a href="/recordings/${encodeURIComponent(a.name)}.dem" target="_blank">Play the recording</a>` : ''}</p>
-    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${typeof v === 'string' && v.startsWith('<') ? v : esc(v)}</dd>`).join('')}</dl>
+    <p class="doors">${fly ? `<a href="${fly}" data-fly-url="${fly}" data-title="${esc(a.name)} — fly-through">Fly through it</a>` : ''}${a.kind === 'map' && !a.fatal && !GUEST ? `<a href="#" data-play="${esc(a.name)}" data-bots="1">Play it against a bot</a><a href="#" data-play="${esc(a.name)}">Play it, empty (the lab)</a>` : ''}${a.kind === 'map' && !a.fatal && CURATOR && a.store === 'server' ? `<a href="#" data-play="${esc(a.name)}" data-server="main">Load it on the server, for everyone</a>` : ''}${a.kind === 'demo' && a.store === 'server' ? `<a href="/recordings/${encodeURIComponent(a.name)}.dem" target="_blank">Play the recording</a>` : ''}</p>
+    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v && v.html != null ? v.html : esc(v)}</dd>`).join('')}</dl>
     <p>${a.said.map(t => `<span class="tag said" title="${esc(t.by)}">${esc(t.value)}</span>`).join('')}${a.tags.filter(t => CURATOR || !/^(has|size):/.test(t)).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</p>
-    ${a.kind === 'model' ? wearHtml(a) : ''}
-    ${ME ? `<p class="rate"><b>Your stars</b> ${[1,2,3,4,5].map(n => `<button type="button" data-rate="${n}"${d.mine === n ? ' class="on"' : ''} title="${['not great','okay','good','really great','truly exceptional'][n-1]}">${'★'.repeat(n)}</button>`).join(' ')} <span class="muted small">${d.mine != null ? `you gave ${d.mine}` : 'one vote per person; your latest counts'}</span></p>` : '<p class="muted">Open the museum from your own invitation link to give it stars.</p>'}
+    ${a.kind === 'model' && !GUEST ? wearHtml(a) : ''}
+    ${ME ? `<p class="rate"><b>Your stars</b> ${[1,2,3,4,5].map(n => `<button type="button" data-rate="${n}"${d.mine === n ? ' class="on"' : ''} title="${['not great','okay','good','really great','truly exceptional'][n-1]}">${'★'.repeat(n)}</button>`).join(' ')} <span class="muted small">${d.mine != null ? `you gave ${d.mine}` : 'one vote per person; your latest counts'}</span></p>` : GUEST ? '' : '<p class="muted">Open the museum from your own invitation link to give it stars.</p>'}
     ${CURATOR ? `<form class="say" id="say">
       <label><span>On display</span><select name="shown"><option value="true"${a.shown ? ' selected' : ''}>yes — in the wings</option><option value="false"${a.shown ? '' : ' selected'}>no — the backlog</option></select></label>
       <label><span>Status</span><select name="status">${['untested','plays','missing-textures','broken','retired'].map(s => `<option${a.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></label>

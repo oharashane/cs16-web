@@ -303,8 +303,12 @@ func TestStaticFilesAndCacheHeaders(t *testing.T) {
 	expect("/next", 200, "next client")
 	expect("/next/?server=27015", 200, "next client")
 	expect("/next/assets/index-Ef56Gh78.js", 200, "next js")
-	// Nothing opens without the login — not the pages, not the client, not the game's files.
-	for _, path := range []string{"/", "/review", "/play/"} {
+	// Nothing opens without the login — not the pages, not the client, not the game's files —
+	// but the museum's open wings (door.go), which a stranger sees as a guest.
+	if rr := getAnonymous("/"); rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "__GUEST__ = true") {
+		t.Errorf("/ without a login → %d, want the guest's lobby", rr.Code)
+	}
+	for _, path := range []string{"/review", "/play/", "/review/long-read.html"} {
 		if rr := getAnonymous(path); rr.Code != http.StatusUnauthorized {
 			t.Errorf("%s without a login → %d, want 401", path, rr.Code)
 		}
@@ -323,7 +327,10 @@ func TestStaticFilesAndCacheHeaders(t *testing.T) {
 		handler.ServeHTTP(rr, req)
 		return rr
 	}
-	for path, body := range map[string]string{"/": "explainer", "/review": "review", "/review/": "review"} {
+	if rr := withKey("/review"); rr.Code != http.StatusFound || rr.Header().Get("Location") != "/story" {
+		t.Errorf("/review with the key → %d %q, want 302 to /story", rr.Code, rr.Header().Get("Location"))
+	}
+	for path, body := range map[string]string{"/": "Counter-Strike 1.6 museum", "/review/long-read.html": "review"} {
 		if rr := withKey(path); rr.Code != 200 || !strings.Contains(rr.Body.String(), body) {
 			t.Errorf("%s with the key → %d %q, want 200 %q", path, rr.Code, rr.Body.String(), body)
 		}
@@ -569,8 +576,8 @@ func TestRawContentAndDemoHeaders(t *testing.T) {
 			t.Fatalf("unexpected demo %q", d.Name)
 		}
 	}
-	if rr := get("/demos"); rr.Code != 200 || !strings.Contains(rr.Body.String(), "Upload") {
-		t.Fatalf("/demos: %d", rr.Code)
+	if rr := get("/demos"); rr.Code != http.StatusFound || rr.Header().Get("Location") != "/recordings" {
+		t.Fatalf("/demos: %d, want a redirect to /recordings", rr.Code)
 	}
 	// One demo's details, and the player page for it — but not for a name that is not there.
 	if rr := get("/api/demos/match.dem"); rr.Code != 200 || !strings.Contains(rr.Body.String(), `"map":"de_dust2"`) {
