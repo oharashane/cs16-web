@@ -1,36 +1,13 @@
-# License
+# Notice
 
 Shane OHara's own work in this repository (the relay and the museum, the web client's wrapper, the
 scripts, the server configuration and the documents) and the browser client it grew from are under
-the MIT License below. Some parts are other people's and keep their own licenses; they are listed
-under "Other licenses".
-
-## MIT License
-
-Copyright (c) 2025 yohimik
-Copyright (c) 2025-2026 Shane OHara
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+the MIT License in `LICENSE`. Some parts are other people's and keep their own licenses; they are listed
+below.
 
 ## Other licenses
 
-These parts are not covered by the MIT License above. Each keeps its own license.
+These parts are not covered by the MIT License in `LICENSE`. Each keeps its own license.
 
 - **Xash3D FWGS**, the engine, under the GNU GPL, version 3 or later
   (https://github.com/FWGS/xash3d-fwgs). This covers `engine/xash3d-fwgs` (its build files), the
@@ -45,7 +22,7 @@ These parts are not covered by the MIT License above. Each keeps its own license
   Shane's.
 - **Community plugins** in `cs-server/plugins` keep their authors' terms, which each file's header
   names (GPL for those that say). `museum.sma` is Shane's.
-- **yohimik's WebAssembly Counter-Strike 1.6 client**, MIT (notice above). Its repository,
+- **yohimik's WebAssembly Counter-Strike 1.6 client**, MIT (see `LICENSE`). Its repository,
   `yohimik/webxash3d-fwgs`, was withdrawn by its author in 2026. Changes made here: memory
   management fixes, dynamic host detection, protocol bridging.
 
