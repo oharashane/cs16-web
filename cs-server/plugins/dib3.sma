@@ -4,7 +4,8 @@
  *
  * BMJ's Death-info beams III (GPL), the "only the dead see" build Shane kept from the uG
  * servers. The living see nothing, so it gives nothing away; a spectator sees how every
- * fight went. Museum changes are marked {museum}.
+ * fight went. Museum changes are marked {museum}. {museum} The beams go unreliable (2026-12-13): seven reliable
+ * temp entities per death to every dead player overflowed the reliable channel in deathmatch with bots.
  *
  *   amx_dib_holdtime  life of the beams, in tenths of a second (200)
  *   amx_dib_width     width, in tenths of a unit (10)
@@ -98,7 +99,7 @@ public death_msg()
 	{
 		if(is_user_connected(id) && !is_user_alive(id))
 		{
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_killer[0] + size);
 			write_coord(vec_killer[1]);
@@ -128,7 +129,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_killer[0]);
 			write_coord(vec_killer[1] + size);
@@ -158,7 +159,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_killer[0]);
 			write_coord(vec_killer[1]);
@@ -188,7 +189,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_victim[0] + size);
 			write_coord(vec_victim[1]);
@@ -218,7 +219,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_victim[0]);
 			write_coord(vec_victim[1] + size);
@@ -248,7 +249,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_victim[0]);
 			write_coord(vec_victim[1]);
@@ -278,7 +279,7 @@ public death_msg()
 			write_byte(0);
 			message_end();
 			
-			message_begin(MSG_ONE, SVC_TEMPENTITY, {0, 0, 0}, id);
+			message_begin(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, {0, 0, 0}, id);
 			write_byte(0);
 			write_coord(vec_killer[0]);
 			write_coord(vec_killer[1]);
