@@ -31,9 +31,9 @@ services:
       # The bots' navigation meshes, built once per map and kept (see entrypoint.sh).
       - ./navs:/navs
       - ./logs/main:/home/steam/csserver/cstrike/logs
-    # Its own physical core (CPU 5 and its twin 11), and first claim on CPU, so the physics game's builds,
-    # tests and training on the same machine cannot make the game hitch (Shane, 2026-12-13: "constant
-    # jitteriness"). Other heavy work on mainbrain keeps to CPUs 0-3 and 6-9.
+    # On one physical core (CPU 5 and its twin 11), with first claim on CPU (Shane, 2026-12-13: "constant
+    # jitteriness"). This takes nothing from anyone: only while a person is playing does darkoak's
+    # deploy/cpu-lane move everything else off those two CPUs, and it gives them back after.
     cpuset: "5,11"
     cpu_shares: 8192
     # The host's network, not a published port: so the server sees each relay session's
@@ -62,7 +62,7 @@ services:
       - ./main/addons/amxmodx/configs/users.ini:/users.ini:ro
       - ./navs-lab:/navs
       - ./logs/lab:/home/steam/csserver/cstrike/logs
-    # The next core over (CPU 4 and its twin 10); see main.
-    cpuset: "4,10"
-    cpu_shares: 4096
+    # The same core as main; see main.
+    cpuset: "5,11"
+    cpu_shares: 8192
     network_mode: host
