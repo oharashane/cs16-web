@@ -32,6 +32,11 @@ func newWebRTCAPI(cfg Config) *webrtc.API {
 		mux, err := ice.NewMultiUDPMuxFromPort(cfg.ICEPort,
 			ice.UDPMuxFromPortWithNetworks(ice.NetworkTypeUDP4),
 			ice.UDPMuxFromPortWithInterfaceFilter(offerableInterface),
+			// Loopback too: the playit agent delivers the tunnel's packets to
+			// 127.0.0.1:<port>, so without it every visitor from outside the house reached
+			// nothing (found 2026-12-19 by a probe sent through the tunnel; the relay was
+			// bound only on the LAN address since 2026-09-07).
+			ice.UDPMuxFromPortWithLoopback(),
 		)
 		if err != nil {
 			panic(fmt.Sprintf("cannot listen for ICE on udp/%d: %v", cfg.ICEPort, err))
